@@ -1,8 +1,8 @@
 import pytest
 
-from dungeon import Dungeon, Position
-from map import Direction, RoomPosition, RoomType, generate_map
-from player import Player
+from src.dungeon import Dungeon, Position
+from src.map import Direction, RoomPosition, RoomType, generate_map
+from src.player import Player
 
 
 def test_player_moves_to_walkable_tile() -> None:
@@ -89,7 +89,25 @@ def test_map_requires_enough_rooms_for_special_room_types() -> None:
 
 def test_player_tracks_map_room_position() -> None:
     player = Player(Position(3, 3), RoomPosition(2, 2))
+    next_room = player.room_position.neighbor(Direction.EAST)
 
-    player.room_position = player.room_position.neighbor(Direction.EAST)
+    player.enter_room(next_room)
 
     assert player.room_position == RoomPosition(3, 2)
+
+
+def test_player_starts_with_only_current_room_discovered() -> None:
+    start_room = RoomPosition(2, 2)
+    player = Player(Position(3, 3), start_room)
+
+    assert player.discovered_rooms == {start_room}
+
+
+def test_player_remembers_discovered_rooms() -> None:
+    start_room = RoomPosition(2, 2)
+    next_room = start_room.neighbor(Direction.EAST)
+    player = Player(Position(3, 3), start_room)
+
+    player.enter_room(next_room)
+
+    assert player.discovered_rooms == {start_room, next_room}

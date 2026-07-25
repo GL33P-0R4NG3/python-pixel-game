@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from map import Direction
+from src.map import Direction
 
 TILE_COLORS = {
     "background": (12, 10, 18),

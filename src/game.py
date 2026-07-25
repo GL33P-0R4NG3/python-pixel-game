@@ -1,9 +1,9 @@
 import pygame
 
-from config import load_config
-from dungeon import TILE_COLORS, Dungeon, Position
-from map import MAP_ROOM_COLORS, Direction, RoomPosition, generate_map
-from player import Player
+from src.config import load_config
+from src.dungeon import TILE_COLORS, Dungeon, Position
+from src.map import MAP_ROOM_COLORS, Direction, generate_map
+from src.player import Player
 
 
 class Game:
@@ -82,7 +82,8 @@ class Game:
         )
 
     def _change_room(self, direction: Direction) -> None:
-        self.player.room_position = self.player.room_position.neighbor(direction)
+        next_room_position = self.player.room_position.neighbor(direction)
+        self.player.enter_room(next_room_position)
         self.dungeon = self._build_current_dungeon()
         self.player.position = self._entry_position_from(direction.opposite)
 
@@ -150,30 +151,33 @@ class Game:
         tile_size = 12
         spacing = 3
         margin = 16
-        minimap_columns = self.map.max_x - self.map.min_x + 1
-        minimap_rows = self.map.max_y - self.map.min_y + 1
+        discovered_rooms = self.player.discovered_rooms
+        min_x = min(position.x for position in discovered_rooms)
+        max_x = max(position.x for position in discovered_rooms)
+        min_y = min(position.y for position in discovered_rooms)
+        max_y = max(position.y for position in discovered_rooms)
+        minimap_columns = max_x - min_x + 1
+        minimap_rows = max_y - min_y + 1
         minimap_width = minimap_columns * tile_size + (minimap_columns - 1) * spacing
         minimap_height = minimap_rows * tile_size + (minimap_rows - 1) * spacing
         start_x = self.config.screen_width - minimap_width - margin
         start_y = self.config.screen_height - minimap_height - margin
 
-        for y in range(self.map.min_y, self.map.max_y + 1):
-            for x in range(self.map.min_x, self.map.max_x + 1):
-                room_position = RoomPosition(x, y)
-                room_type = self.map.room_type_at(room_position)
-                color = MAP_ROOM_COLORS[room_type.value]
-                rect = pygame.Rect(
-                    start_x + (x - self.map.min_x) * (tile_size + spacing),
-                    start_y + (y - self.map.min_y) * (tile_size + spacing),
-                    tile_size,
-                    tile_size,
-                )
-                pygame.draw.rect(self.screen, color, rect)
+        for room_position in discovered_rooms:
+            room_type = self.map.room_type_at(room_position)
+            color = MAP_ROOM_COLORS[room_type.value]
+            rect = pygame.Rect(
+                start_x + (room_position.x - min_x) * (tile_size + spacing),
+                start_y + (room_position.y - min_y) * (tile_size + spacing),
+                tile_size,
+                tile_size,
+            )
+            pygame.draw.rect(self.screen, color, rect)
 
-                if room_position == self.player.room_position:
-                    pygame.draw.rect(
-                        self.screen,
-                        TILE_COLORS["minimap_current_room"],
-                        rect,
-                        2,
-                    )
+            if room_position == self.player.room_position:
+                pygame.draw.rect(
+                    self.screen,
+                    TILE_COLORS["minimap_current_room"],
+                    rect,
+                    2,
+                )
