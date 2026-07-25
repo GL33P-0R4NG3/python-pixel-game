@@ -1,0 +1,13 @@
+[project]
+name = "python-game"
+version = "0.1.0"
+description = "A starter Python game project."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pygame-ce>=2.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

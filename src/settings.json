@@ -1,0 +1,7 @@
+{
+  "screen_width": 1280,
+  "screen_height": 720,
+  "fps": 60,
+  "tile_size": 32,
+  "room_count": 10
+}

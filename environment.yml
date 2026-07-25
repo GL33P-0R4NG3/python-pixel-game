@@ -1,0 +1,9 @@
+name: python-game
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - pygame-ce>=2.5
+      - pytest>=8

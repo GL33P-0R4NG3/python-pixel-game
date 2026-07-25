@@ -1,0 +1,95 @@
+import pytest
+
+from dungeon import Dungeon, Position
+from map import Direction, RoomPosition, RoomType, generate_map
+from player import Player
+
+
+def test_player_moves_to_walkable_tile() -> None:
+    dungeon = Dungeon(width=10, height=10)
+    player = Player(Position(3, 3), RoomPosition(2, 2))
+
+    player.move(1, 0, dungeon)
+
+    assert player.position == Position(4, 3)
+
+
+def test_player_cannot_move_through_wall() -> None:
+    dungeon = Dungeon(width=10, height=10)
+    player = Player(Position(1, 1), RoomPosition(2, 2))
+
+    player.move(-1, 0, dungeon)
+
+    assert player.position == Position(1, 1)
+
+
+def test_dungeon_opens_three_tile_door_for_exit() -> None:
+    dungeon = Dungeon(width=11, height=11, exits={Direction.NORTH})
+
+    assert dungeon.is_walkable(Position(4, 0))
+    assert dungeon.is_walkable(Position(5, 0))
+    assert dungeon.is_walkable(Position(6, 0))
+    assert not dungeon.is_walkable(Position(3, 0))
+
+
+def test_map_has_required_special_rooms() -> None:
+    map_ = generate_map(room_count=10, seed=1)
+    room_types = set(map_.rooms.values())
+
+    assert RoomType.START in room_types
+    assert RoomType.BOSS in room_types
+    assert RoomType.TREASURE in room_types
+    assert RoomType.TRAP in room_types
+
+
+def test_map_start_has_at_least_one_exit() -> None:
+    map_ = generate_map(room_count=10, seed=1)
+
+    assert map_.exits_for(map_.start_position)
+
+
+def test_generated_map_rooms_are_reachable() -> None:
+    map_ = generate_map(room_count=12, seed=1)
+    visited = {map_.start_position}
+    rooms_to_visit = [map_.start_position]
+
+    while rooms_to_visit:
+        room_position = rooms_to_visit.pop()
+
+        for direction in map_.exits_for(room_position):
+            neighbor = room_position.neighbor(direction)
+
+            if neighbor not in visited:
+                visited.add(neighbor)
+                rooms_to_visit.append(neighbor)
+
+    assert visited == set(map_.rooms)
+
+
+def test_generated_map_doors_are_bidirectional() -> None:
+    map_ = generate_map(room_count=12, seed=1)
+
+    for room_position in map_.rooms:
+        for direction in map_.exits_for(room_position):
+            neighbor = room_position.neighbor(direction)
+
+            assert direction.opposite in map_.exits_for(neighbor)
+
+
+def test_generated_map_uses_requested_room_count() -> None:
+    map_ = generate_map(room_count=15, seed=1)
+
+    assert len(map_.rooms) == 15
+
+
+def test_map_requires_enough_rooms_for_special_room_types() -> None:
+    with pytest.raises(ValueError):
+        generate_map(room_count=3, seed=1)
+
+
+def test_player_tracks_map_room_position() -> None:
+    player = Player(Position(3, 3), RoomPosition(2, 2))
+
+    player.room_position = player.room_position.neighbor(Direction.EAST)
+
+    assert player.room_position == RoomPosition(3, 2)
