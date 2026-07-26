@@ -14,7 +14,7 @@ conda activate python-game
 ## Run
 
 ```powershell
-python src/main.py
+python main.py
 ```
 
 ## Controls
@@ -30,15 +30,21 @@ python src/main.py
 - Randomly generated map that consist from number of configured rooms
 - Start, normal, treasure, trap, and boss room types
 - Each room doesn't have to be connected to adjacent rooms, but it has to have a way inside 
-- Minimap showing the generated map
-- JSON-based game settings in `src/settings.json`
+- Minimap revealing rooms as the player discovers them
+- JSON-based game settings in `settings.json`
 
 ## Settings
 
-Change `room_count` in `src/settings.json` to control dungeon size.
+Change `room_count` in `settings.json` to control dungeon size.
 
 ## Test
 
 ```powershell
 pytest
 ```
+
+## Continuous Integration
+
+GitHub Actions runs the test suite and a headless Pygame startup check for every
+push and pull request. The workflow can also be started manually from the
+repository's **Actions** page.

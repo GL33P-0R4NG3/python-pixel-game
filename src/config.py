@@ -21,7 +21,7 @@ class GameConfig:
 
 
 def load_config() -> GameConfig:
-    settings_path = Path(__file__).with_name("settings.json")
+    settings_path = Path(__file__).resolve().parent.parent / "settings.json"
 
     with settings_path.open("r", encoding="utf-8") as settings_file:
         settings = json.load(settings_file)
