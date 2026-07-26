@@ -1,6 +1,7 @@
 import pytest
 
 from src.dungeon import Dungeon, Position
+from src.game import Game
 from src.map import Direction, RoomPosition, RoomType, generate_map
 from src.player import Player
 
@@ -111,3 +112,30 @@ def test_player_remembers_discovered_rooms() -> None:
     player.enter_room(next_room)
 
     assert player.discovered_rooms == {start_room, next_room}
+
+
+def test_minimap_scrolls_once_at_edge_and_moves_back_on_return() -> None:
+    game = Game.__new__(Game)
+    game.player = Player(Position(3, 3), RoomPosition(0, 0))
+    game.minimap_center = game.player.room_position
+    game.last_minimap_scroll_direction = None
+
+    for _ in range(2):
+        next_room = game.player.room_position.neighbor(Direction.NORTH)
+        game.player.enter_room(next_room)
+        game._update_minimap_view(Direction.NORTH, is_new_room=True)
+
+    assert game.minimap_center == RoomPosition(0, -1)
+
+    next_room = game.player.room_position.neighbor(Direction.NORTH)
+    game.player.enter_room(next_room)
+    game._update_minimap_view(Direction.NORTH, is_new_room=True)
+
+    assert game.minimap_center == RoomPosition(0, -1)
+
+    for _ in range(2):
+        next_room = game.player.room_position.neighbor(Direction.SOUTH)
+        game.player.enter_room(next_room)
+        game._update_minimap_view(Direction.SOUTH, is_new_room=False)
+
+    assert game.minimap_center == RoomPosition(0, 0)
