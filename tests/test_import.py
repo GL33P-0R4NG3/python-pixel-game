@@ -2,7 +2,7 @@ import pytest
 
 from src.dungeon import Dungeon, Position
 from src.game import Game
-from src.map import Direction, RoomPosition, RoomType, generate_map
+from src.map import Direction, Map, RoomPosition, RoomType, generate_map
 from src.player import Player
 
 
@@ -145,3 +145,33 @@ def test_minimap_follows_player_without_scrolling_past_discovered_rooms() -> Non
         game._update_minimap_view()
 
         assert game.minimap_center.x == expected_center_x
+
+
+def test_minimap_connects_only_rooms_with_doors() -> None:
+    start = RoomPosition(0, 0)
+    connected_room = RoomPosition(1, 0)
+    disconnected_room = RoomPosition(0, 1)
+    game = Game.__new__(Game)
+    game.map = Map(
+        rooms={
+            start: RoomType.START,
+            connected_room: RoomType.NORMAL,
+            disconnected_room: RoomType.NORMAL,
+        },
+        connections={
+            start: {Direction.EAST},
+            connected_room: {Direction.WEST},
+            disconnected_room: set(),
+        },
+    )
+    discovered_rooms = {start, connected_room, disconnected_room}
+
+    connections = game._visible_minimap_connections(
+        discovered_rooms,
+        min_x=-2,
+        max_x=2,
+        min_y=-2,
+        max_y=2,
+    )
+
+    assert connections == [(start, Direction.EAST)]

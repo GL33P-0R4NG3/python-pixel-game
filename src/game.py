@@ -208,7 +208,7 @@ class Game:
 
     def _draw_minimap(self) -> None:
         tile_size = 12
-        spacing = 3
+        spacing = 5
         margin = 16
         panel_padding = 12
         discovered_rooms = self.player.discovered_rooms
@@ -225,6 +225,18 @@ class Game:
         self.screen.blit(panel, (panel_x, panel_y))
         start_x = panel_x + panel_padding
         start_y = panel_y + panel_padding
+
+        self._draw_minimap_connections(
+            discovered_rooms,
+            min_x,
+            max_x,
+            min_y,
+            max_y,
+            start_x,
+            start_y,
+            tile_size,
+            spacing,
+        )
 
         for room_position in discovered_rooms:
             if not (
@@ -261,6 +273,71 @@ class Game:
             min_y,
             max_y,
         )
+
+    def _draw_minimap_connections(
+        self,
+        discovered_rooms: set[RoomPosition],
+        min_x: int,
+        max_x: int,
+        min_y: int,
+        max_y: int,
+        start_x: int,
+        start_y: int,
+        tile_size: int,
+        spacing: int,
+    ) -> None:
+        for room_position, direction in self._visible_minimap_connections(
+            discovered_rooms,
+            min_x,
+            max_x,
+            min_y,
+            max_y,
+        ):
+            room_x = start_x + (room_position.x - min_x) * (tile_size + spacing)
+            room_y = start_y + (room_position.y - min_y) * (tile_size + spacing)
+
+            if direction == Direction.EAST:
+                connection_x = room_x + tile_size
+                connection_y = room_y + (tile_size - spacing) // 2
+            else:
+                connection_x = room_x + (tile_size - spacing) // 2
+                connection_y = room_y + tile_size
+
+            pygame.draw.rect(
+                self.screen,
+                TILE_COLORS["minimap_connection"],
+                pygame.Rect(connection_x, connection_y, spacing, spacing),
+            )
+
+    def _visible_minimap_connections(
+        self,
+        discovered_rooms: set[RoomPosition],
+        min_x: int,
+        max_x: int,
+        min_y: int,
+        max_y: int,
+    ) -> list[tuple[RoomPosition, Direction]]:
+        visible_connections = []
+
+        for room_position in discovered_rooms:
+            if not (
+                min_x <= room_position.x <= max_x
+                and min_y <= room_position.y <= max_y
+            ):
+                continue
+
+            for direction in (Direction.EAST, Direction.SOUTH):
+                neighbor = room_position.neighbor(direction)
+
+                if (
+                    direction in self.map.exits_for(room_position)
+                    and neighbor in discovered_rooms
+                    and min_x <= neighbor.x <= max_x
+                    and min_y <= neighbor.y <= max_y
+                ):
+                    visible_connections.append((room_position, direction))
+
+        return visible_connections
 
     def _draw_minimap_indicators(
         self,

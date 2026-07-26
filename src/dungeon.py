@@ -10,7 +10,8 @@ TILE_COLORS = {
     "grid_line": (20, 18, 28),
     "player": (105, 220, 160),
     "minimap_background": (12, 10, 18, 180),
-    "minimap_current_room": (245, 245, 245),
+    "minimap_connection": (151, 116, 74),
+    "minimap_current_room": (255, 255, 255),
     "minimap_indicator": (235, 195, 80),
 }
 
