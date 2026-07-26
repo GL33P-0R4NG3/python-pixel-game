@@ -114,28 +114,34 @@ def test_player_remembers_discovered_rooms() -> None:
     assert player.discovered_rooms == {start_room, next_room}
 
 
-def test_minimap_scrolls_once_at_edge_and_moves_back_on_return() -> None:
+def test_minimap_stays_still_while_discovered_rooms_fit() -> None:
     game = Game.__new__(Game)
     game.player = Player(Position(3, 3), RoomPosition(0, 0))
     game.minimap_center = game.player.room_position
-    game.last_minimap_scroll_direction = None
 
     for _ in range(2):
-        next_room = game.player.room_position.neighbor(Direction.NORTH)
+        next_room = game.player.room_position.neighbor(Direction.EAST)
         game.player.enter_room(next_room)
-        game._update_minimap_view(Direction.NORTH, is_new_room=True)
-
-    assert game.minimap_center == RoomPosition(0, -1)
-
-    next_room = game.player.room_position.neighbor(Direction.NORTH)
-    game.player.enter_room(next_room)
-    game._update_minimap_view(Direction.NORTH, is_new_room=True)
-
-    assert game.minimap_center == RoomPosition(0, -1)
-
-    for _ in range(2):
-        next_room = game.player.room_position.neighbor(Direction.SOUTH)
-        game.player.enter_room(next_room)
-        game._update_minimap_view(Direction.SOUTH, is_new_room=False)
+        game._update_minimap_view()
 
     assert game.minimap_center == RoomPosition(0, 0)
+
+
+def test_minimap_follows_player_without_scrolling_past_discovered_rooms() -> None:
+    game = Game.__new__(Game)
+    game.player = Player(Position(3, 3), RoomPosition(0, 0))
+    game.minimap_center = game.player.room_position
+
+    for _ in range(6):
+        next_room = game.player.room_position.neighbor(Direction.EAST)
+        game.player.enter_room(next_room)
+        game._update_minimap_view()
+
+    assert game.minimap_center == RoomPosition(4, 0)
+
+    for expected_center_x in (4, 4, 3):
+        next_room = game.player.room_position.neighbor(Direction.WEST)
+        game.player.enter_room(next_room)
+        game._update_minimap_view()
+
+        assert game.minimap_center.x == expected_center_x

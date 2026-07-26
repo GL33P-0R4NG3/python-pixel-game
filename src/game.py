@@ -32,7 +32,6 @@ class Game:
             room_position=self.map.start_position,
         )
         self.minimap_center = self.player.room_position
-        self.last_minimap_scroll_direction: Direction | None = None
         self.dungeon = self._build_current_dungeon()
         self.is_running = True
 
@@ -93,52 +92,50 @@ class Game:
 
     def _change_room(self, direction: Direction) -> None:
         next_room_position = self.player.room_position.neighbor(direction)
-        is_new_room = next_room_position not in self.player.discovered_rooms
         self.player.enter_room(next_room_position)
-        self._update_minimap_view(direction, is_new_room)
+        self._update_minimap_view()
         self.dungeon = self._build_current_dungeon()
         self.player.position = self._entry_position_from(direction.opposite)
 
-    def _update_minimap_view(
-        self,
-        direction: Direction,
-        is_new_room: bool,
-    ) -> None:
-        min_x, max_x, min_y, max_y = self._minimap_bounds()
-        room_position = self.player.room_position
-        is_outside = not (
-            min_x <= room_position.x <= max_x
-            and min_y <= room_position.y <= max_y
-        )
-        is_at_movement_edge = (
-            direction == Direction.NORTH
-            and room_position.y == min_y
-            or direction == Direction.SOUTH
-            and room_position.y == max_y
-            or direction == Direction.WEST
-            and room_position.x == min_x
-            or direction == Direction.EAST
-            and room_position.x == max_x
-        )
-        returned_to_center = (
-            self.last_minimap_scroll_direction is not None
-            and direction == self.last_minimap_scroll_direction.opposite
-            and room_position == self.minimap_center
+    def _update_minimap_view(self) -> None:
+        discovered_rooms = self.player.discovered_rooms
+        min_x = min(room.x for room in discovered_rooms)
+        max_x = max(room.x for room in discovered_rooms)
+        min_y = min(room.y for room in discovered_rooms)
+        max_y = max(room.y for room in discovered_rooms)
+        self.minimap_center = RoomPosition(
+            self._minimap_axis_center(
+                self.player.room_position.x,
+                self.minimap_center.x,
+                min_x,
+                max_x,
+            ),
+            self._minimap_axis_center(
+                self.player.room_position.y,
+                self.minimap_center.y,
+                min_y,
+                max_y,
+            ),
         )
 
-        if is_outside:
-            self.minimap_center = self.minimap_center.neighbor(direction)
-            self.last_minimap_scroll_direction = direction
-        elif (
-            is_new_room
-            and is_at_movement_edge
-            and direction != self.last_minimap_scroll_direction
-        ):
-            self.minimap_center = self.minimap_center.neighbor(direction)
-            self.last_minimap_scroll_direction = direction
-        elif returned_to_center:
-            self.minimap_center = self.minimap_center.neighbor(direction)
-            self.last_minimap_scroll_direction = None
+    def _minimap_axis_center(
+        self,
+        player_coordinate: int,
+        current_center: int,
+        minimum: int,
+        maximum: int,
+    ) -> int:
+        radius = self.MINIMAP_SIZE // 2
+        discovered_size = maximum - minimum + 1
+
+        if discovered_size <= self.MINIMAP_SIZE:
+            lowest_center = maximum - radius
+            highest_center = minimum + radius
+            return max(lowest_center, min(current_center, highest_center))
+
+        lowest_center = minimum + radius
+        highest_center = maximum - radius
+        return max(lowest_center, min(player_coordinate, highest_center))
 
     def _minimap_bounds(self) -> tuple[int, int, int, int]:
         radius = self.MINIMAP_SIZE // 2
