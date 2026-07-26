@@ -42,3 +42,9 @@ Change `room_count` in `settings.json` to control dungeon size.
 ```powershell
 pytest
 ```
+
+## Continuous Integration
+
+GitHub Actions runs the test suite and a headless Pygame startup check for every
+push and pull request. The workflow can also be started manually from the
+repository's **Actions** page.
