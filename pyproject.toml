@@ -1,11 +1,19 @@
 [project]
-name = "python-game"
+name = "python-pixel-game"
 version = "0.0.0"
-description = "A starter Python game project."
+description = "A starter Python pixel game project."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = [
+
+[dependency-groups]
+runtime = [
     "pygame-ce>=2.5",
+]
+test = [
+    { include-group = "runtime" },
+    "pytest>=8",
 ]
 
 [tool.pytest.ini_options]

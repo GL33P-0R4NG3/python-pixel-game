@@ -27,10 +27,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: environment.yml
+          cache-dependency-path: pyproject.toml
 
       - name: Install dependencies
-        run: python -m pip install "pygame-ce>=2.5" "pytest>=8"
+        run: |
+          python -m pip install --upgrade "pip>=25.1"
+          python -m pip install --group test
 
       - name: Run tests
         run: python -m pytest
@@ -40,12 +42,7 @@ jobs:
           PYGAME_HIDE_SUPPORT_PROMPT: "1"
           SDL_AUDIODRIVER: dummy
           SDL_VIDEODRIVER: dummy
-        run: >-
-          python -c "from src.game import Game;
-          import pygame;
-          game = Game();
-          game._draw();
-          pygame.quit()"
+        run: python 'scripts/ci_headless_test.py'
 
   release:
     name: Create release

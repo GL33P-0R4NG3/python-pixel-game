@@ -6,14 +6,22 @@ A small tile-based rogue-lite prototype made with Python and pygame-ce.
 
 Using Conda:
 
-```powershell
-conda env create -f environment.yml
+```bash
+conda create --name python-game python=3.12 pip
 conda activate python-game
+python -m pip install --upgrade "pip>=25.1"
+python -m pip install --group runtime
+```
+
+This command is required if you want to run tests:
+
+```bash
+python -m pip install --group test
 ```
 
 ## Run
 
-```powershell
+```bash
 python main.py
 ```
 
@@ -39,8 +47,8 @@ python main.py
 
 ## Test
 
-```powershell
-pytest
+```bash
+python -m pytest
 ```
 
 ## Continuous Integration
