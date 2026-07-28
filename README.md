@@ -1,6 +1,6 @@
 # Pixel Dungeon
 
-A small tile-based roguelite prototype built with Python and pygame-ce.
+A small tile-based rogue-lite prototype made with Python and pygame-ce.
 
 ## Setup
 
@@ -24,18 +24,18 @@ python main.py
 
 ## Current Features
 
-- Pixel-style grid rendering
+- 2D rendering
 - Player movement by tile
 - Wall collision
 - Randomly generated map that consist from number of configured rooms
-- Start, normal, treasure, trap, and boss room types
-- Each room doesn't have to be connected to adjacent rooms, but it has to have a way inside 
-- Minimap revealing rooms as the player discovers them
-- JSON-based game settings in `settings.json`
+- Each room has to have at least one way inside from start - this results in that not all rooms will be connected
+- Different room types - each has different color on minimap
+- Minimap that shows nearby rooms and their entrances in 5x5 grid revealing rooms as the player discovers them
+- JSON-based game settings in `settings.json` described bellow
 
 ## Settings
 
-Change `room_count` in `settings.json` to control dungeon size.
+`settings.json` contains options that will later be implemented into the in-game menu.
 
 ## Test
 
@@ -45,16 +45,14 @@ pytest
 
 ## Continuous Integration
 
-GitHub Actions runs the test suite and a headless Pygame startup check for every
-push and pull request. The workflow can also be started manually from the
-repository's **Actions** page.
+There are configured GitHub Actions that runs the test suite and a headless Pygame startup check for every push and 
+pull request. The workflow can also be started manually from the repository's **Actions** page.
 
-After a successful push to `main`, Python Semantic Release reads the Conventional
-Commit messages since the previous release. Releasable changes update the
-version in `pyproject.toml`, generate release entries in `CHANGELOG.md`, create
-an `alpha` Git tag, and publish a GitHub Release.
+After a successful push to `main`, Python Semantic Release reads the Conventional Commit messages since the previous 
+release. Releasable changes update the version in `pyproject.toml`, generate release entries in `CHANGELOG.md`, create
+a version Git tag, and publish a GitHub Release (currently without building).
 
 - `fix:` creates a patch release.
 - `feat:` creates a minor release.
 - Breaking changes create a minor release while the project remains below `1.0.0`.
-- `docs:`, `test:`, `ci:`, and `chore:` do not create a release by themselves.
+- Other commits do not create a release.
