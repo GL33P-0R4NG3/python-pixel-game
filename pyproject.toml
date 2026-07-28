@@ -1,6 +1,6 @@
 [project]
 name = "python-game"
-version = "0.1.0"
+version = "0.0.0"
 description = "A starter Python game project."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -11,3 +11,15 @@ dependencies = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.semantic_release]
+allow_zero_version = true
+major_on_zero = false
+version_toml = ["pyproject.toml:project.version"]
+commit_message = "chore(release): {version}"
+tag_format = "v{version}"
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = true
+prerelease_token = "alpha"

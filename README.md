@@ -48,3 +48,13 @@ pytest
 GitHub Actions runs the test suite and a headless Pygame startup check for every
 push and pull request. The workflow can also be started manually from the
 repository's **Actions** page.
+
+After a successful push to `main`, Python Semantic Release reads the Conventional
+Commit messages since the previous release. Releasable changes update the
+version in `pyproject.toml`, generate release entries in `CHANGELOG.md`, create
+an `alpha` Git tag, and publish a GitHub Release.
+
+- `fix:` creates a patch release.
+- `feat:` creates a minor release.
+- Breaking changes create a minor release while the project remains below `1.0.0`.
+- `docs:`, `test:`, `ci:`, and `chore:` do not create a release by themselves.

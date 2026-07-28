@@ -46,3 +46,28 @@ jobs:
           game = Game();
           game._draw();
           pygame.quit()"
+
+  release:
+    name: Create alpha release
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Create semantic release
+        uses: python-semantic-release/python-semantic-release@v10.6.1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          build: false
+          changelog: true
+          git_committer_name: Gleep
+          git_committer_email: kelmetm@proton.me
