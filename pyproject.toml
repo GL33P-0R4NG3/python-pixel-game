@@ -1,6 +1,6 @@
 [project]
 name = "python-game"
-version = "0.1.0-alpha.1"
+version = "0.1.0"
 description = "A starter Python game project."
 readme = "README.md"
 requires-python = ">=3.12"
