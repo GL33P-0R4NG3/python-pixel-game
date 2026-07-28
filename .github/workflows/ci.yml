@@ -48,7 +48,7 @@ jobs:
           pygame.quit()"
 
   release:
-    name: Create alpha release
+    name: Create release
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
