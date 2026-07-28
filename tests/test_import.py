@@ -1,7 +1,8 @@
 import pytest
 
 from src.dungeon import Dungeon, Position
-from src.map import Direction, RoomPosition, RoomType, generate_map
+from src.game import Game
+from src.map import Direction, Map, RoomPosition, RoomType, generate_map
 from src.player import Player
 
 
@@ -111,3 +112,66 @@ def test_player_remembers_discovered_rooms() -> None:
     player.enter_room(next_room)
 
     assert player.discovered_rooms == {start_room, next_room}
+
+
+def test_minimap_stays_still_while_discovered_rooms_fit() -> None:
+    game = Game.__new__(Game)
+    game.player = Player(Position(3, 3), RoomPosition(0, 0))
+    game.minimap_center = game.player.room_position
+
+    for _ in range(2):
+        next_room = game.player.room_position.neighbor(Direction.EAST)
+        game.player.enter_room(next_room)
+        game._update_minimap_view()
+
+    assert game.minimap_center == RoomPosition(0, 0)
+
+
+def test_minimap_follows_player_without_scrolling_past_discovered_rooms() -> None:
+    game = Game.__new__(Game)
+    game.player = Player(Position(3, 3), RoomPosition(0, 0))
+    game.minimap_center = game.player.room_position
+
+    for _ in range(6):
+        next_room = game.player.room_position.neighbor(Direction.EAST)
+        game.player.enter_room(next_room)
+        game._update_minimap_view()
+
+    assert game.minimap_center == RoomPosition(4, 0)
+
+    for expected_center_x in (4, 4, 3):
+        next_room = game.player.room_position.neighbor(Direction.WEST)
+        game.player.enter_room(next_room)
+        game._update_minimap_view()
+
+        assert game.minimap_center.x == expected_center_x
+
+
+def test_minimap_connects_only_rooms_with_doors() -> None:
+    start = RoomPosition(0, 0)
+    connected_room = RoomPosition(1, 0)
+    disconnected_room = RoomPosition(0, 1)
+    game = Game.__new__(Game)
+    game.map = Map(
+        rooms={
+            start: RoomType.START,
+            connected_room: RoomType.NORMAL,
+            disconnected_room: RoomType.NORMAL,
+        },
+        connections={
+            start: {Direction.EAST},
+            connected_room: {Direction.WEST},
+            disconnected_room: set(),
+        },
+    )
+    discovered_rooms = {start, connected_room, disconnected_room}
+
+    connections = game._visible_minimap_connections(
+        discovered_rooms,
+        min_x=-2,
+        max_x=2,
+        min_y=-2,
+        max_y=2,
+    )
+
+    assert connections == [(start, Direction.EAST)]
