@@ -1,27 +1,44 @@
 from dataclasses import dataclass, field
 
-from src.dungeon import Dungeon, Position
-from src.map import RoomPosition
+from src.coordinates import Direction, RoomPosition, TilePosition
+from src.room import Room
 
 
-@dataclass
+@dataclass(slots=True)
 class Player:
-    position: Position
+    """Mutable player location and room-discovery state."""
+
+    position: TilePosition
     room_position: RoomPosition
-    discovered_rooms: set[RoomPosition] = field(default_factory=set)
+    _discovered_rooms: set[RoomPosition] = field(
+        default_factory=set,
+        init=False,
+        repr=False,
+    )
 
     def __post_init__(self) -> None:
-        self.discovered_rooms.add(self.room_position)
+        self._discovered_rooms.add(self.room_position)
 
-    def move(self, delta_x: int, delta_y: int, dungeon: Dungeon) -> None:
-        next_position = Position(
-            self.position.x + delta_x,
-            self.position.y + delta_y,
-        )
+    @property
+    def discovered_rooms(self) -> frozenset[RoomPosition]:
+        return frozenset(self._discovered_rooms)
 
-        if dungeon.is_walkable(next_position):
+    def move(self, direction: Direction, room: Room) -> bool:
+        """Move one tile when possible and report whether movement succeeded."""
+
+        next_position = self.position.moved(direction)
+        if room.can_walk(next_position):
             self.position = next_position
+            return True
+        return False
 
-    def enter_room(self, room_position: RoomPosition) -> None:
+    def enter_room(
+        self,
+        room_position: RoomPosition,
+        entry_position: TilePosition,
+    ) -> None:
+        """Move into a room and remember it as discovered."""
+
         self.room_position = room_position
-        self.discovered_rooms.add(room_position)
+        self.position = entry_position
+        self._discovered_rooms.add(room_position)

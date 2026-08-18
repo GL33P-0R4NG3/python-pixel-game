@@ -1,7 +1,7 @@
 [project]
-name = "python-pixel-game"
+name = "pixel-dungeon"
 version = "0.0.0"
-description = "A starter Python pixel game project."
+description = "A tile-based roguelite prototype built with Python and pygame-ce."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,7 +18,11 @@ test = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["."]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+]
 
 [tool.semantic_release]
 allow_zero_version = true
@@ -30,4 +34,3 @@ tag_format = "v{version}"
 [tool.semantic_release.branches.main]
 match = "main"
 prerelease = false
-prerelease_token = "rc"

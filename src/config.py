@@ -3,8 +3,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-@dataclass(frozen=True)
+@dataclass(slots=True)
 class GameConfig:
+    """User-configurable display, timing, and dungeon-generation settings."""
+
     screen_width: int
     screen_height: int
     fps: int
@@ -21,6 +23,8 @@ class GameConfig:
 
 
 def load_config() -> GameConfig:
+    """Load settings relative to the project rather than the launch directory."""
+
     settings_path = Path(__file__).resolve().parent.parent / "settings.json"
 
     with settings_path.open("r", encoding="utf-8") as settings_file:

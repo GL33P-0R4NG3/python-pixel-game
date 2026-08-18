@@ -1,6 +1,6 @@
 # Pixel Dungeon
 
-A small tile-based rogue-lite prototype made with Python and pygame-ce.
+A small tile-based roguelite prototype built with Python and pygame-ce.
 
 ## Setup
 
@@ -32,29 +32,47 @@ python main.py
 
 ## Current Features
 
-- 2D rendering
-- Player movement by tile
-- Wall collision
-- Randomly generated map that consist from number of configured rooms
-- Each room has to have at least one way inside from start - this results in that not all rooms will be connected
-- Different room types - each has different color on minimap
-- Minimap that shows nearby rooms and their entrances in 5x5 grid revealing rooms as the player discovers them
-- JSON-based game settings in `settings.json` described bellow
+- 2D tile-based rendering
+- Player movement with wall collision
+- Doorway-based transitions between rooms
+- Procedurally generated, fully reachable dungeon layouts
+- Configurable dungeon size
+- Explicit bidirectional connections between rooms
+- Start, normal, treasure, trap, and boss room types
+- Discovery-based 5x5 minimap showing rooms and their door connections
+- Minimap indicators for discovered rooms outside the visible area
+- JSON-based game settings
+
+## Project Structure
+
+- `coordinates.py` defines distinct tile and dungeon-room coordinate types.
+- `dungeon_layout.py` generates the dungeon and manages room connections.
+- `room.py` contains tile, wall, doorway, and movement rules for individual rooms.
+- `player.py` manages player position and discovered rooms.
+- `minimap.py` manages minimap visibility, scrolling, and rendering.
+- `game.py` coordinates input, gameplay state, and rendering.
+- `theme.py` contains the game's RGBA color theme.
 
 ## Settings
 
-`settings.json` contains options that will later be implemented into the in-game menu.
+`settings.json` contains display, timing, tile-size, and dungeon-generation settings. These settings may later be
+exposed through an in-game menu.
 
-## Test
+## Tests
+
+Run the behavior test suite with:
 
 ```bash
 python -m pytest
 ```
 
+The tests cover player movement, wall collision, doorway behavior, dungeon reachability, bidirectional room
+connections, room discovery, and minimap behavior.
+
 ## Continuous Integration
 
-There are configured GitHub Actions that runs the test suite and a headless Pygame startup check for every push and 
-pull request. The workflow can also be started manually from the repository's **Actions** page.
+GitHub Actions runs the test suite and a headless Pygame drawing check for every push and pull request. The workflow
+can also be started manually from the repository's **Actions** page.
 
 After a successful push to `main`, Python Semantic Release reads the Conventional Commit messages since the previous 
 release. Releasable changes update the version in `pyproject.toml`, generate release entries in `CHANGELOG.md`, create

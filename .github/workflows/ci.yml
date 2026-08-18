@@ -42,7 +42,7 @@ jobs:
           PYGAME_HIDE_SUPPORT_PROMPT: "1"
           SDL_AUDIODRIVER: dummy
           SDL_VIDEODRIVER: dummy
-        run: python 'scripts/ci_headless_test.py'
+        run: python -m scripts.ci_headless_test
 
   release:
     name: Create release
