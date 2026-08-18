@@ -1,6 +1,6 @@
 [project]
 name = "pixel-dungeon"
-version = "0.0.0"
+version = "0.1.0"
 description = "A tile-based roguelite prototype built with Python and pygame-ce."
 readme = "README.md"
 license = "MIT"
